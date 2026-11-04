@@ -379,3 +379,22 @@ pending until an actual compatible CUDA runtime is available.
 Next concrete milestone: rotate to the pendulum simulation for clean-checkout
 showcase verification and an evidence index. CUDA compilation, GPU correctness,
 compute-sanitizer and GPU measurements remain pending an actual compatible runtime.
+
+## Bound CPU evidence manifest — November 4, 2026
+
+- Added a canonical manifest binding the committed CPU suite and its independent
+  validator to exact SHA-256 hashes, the evidence-bearing revision and the exact
+  validation command.
+- The manifest records the two mode-specific CPU scopes, three processes per
+  mode, one-host limitation and explicit pending NVCC, compute-sanitizer, GPU
+  correctness and GPU measurement work.
+- A separate bounded strict validator checks paths, hashes, command, scope and
+  pending claims, then invokes the referenced independent suite validator. Four
+  adversarial test groups cover duplicate/non-finite JSON, hash/path/revision/
+  command corruption, scope/pending drift and unexpected fields.
+- No benchmark value or performance conclusion changed. GPU validation remains
+  unavailable, and allocating/preallocated ratios remain non-speedup evidence.
+
+Next concrete milestone: add a compact reproducibility receipt that records the
+clean-checkout command and expected test inventory without duplicating benchmark
+measurements. Keep all CUDA results pending a real compatible runtime.

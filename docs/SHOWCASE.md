@@ -29,6 +29,7 @@ detection is disabled because the execution environment blocks it.
 | Single-process benchmark | `g++ -std=c++17 -O2 -DNDEBUG -I include benchmarks/cpu_benchmark.cpp -o /tmp/cpu_benchmark && /tmp/cpu_benchmark --warmup 5 --iterations 20 --vector-size 1048576 --matrix-size 128` | Verified CPU references with explicit timing scope |
 | Multi-process collection | `python3 benchmarks/cpu_suite.py --output /tmp/cpu-suite.json` | Alternating allocating/preallocated processes with raw reports, hashes and variability |
 | Validate committed evidence | `python3 benchmarks/validate_cpu_suite.py benchmarks/cpu-suite-20261020.json` | Bounded strict JSON, source hashes, process protocol and independent aggregates |
+| Validate evidence manifest | `python3 benchmarks/validate_evidence_manifest.py benchmarks/cpu-evidence-manifest.json` | Artifact/validator hashes, canonical command, CPU scope and pending GPU checks |
 | Complete CPU verification | `./scripts/verify_showcase.sh` | Clean committed archive, strict builds, CLI contracts, artifact consistency and sanitizers |
 | Optional CUDA benchmarks | See [CUDA setup](GETTING_STARTED.md#cuda-setup-validation-pending) | Requires an existing compatible NVIDIA toolkit and GPU; validation is pending |
 
@@ -61,6 +62,8 @@ is host-specific and does not imply portable performance.
   collection with input/executable hashes
 - [`validate_cpu_suite.py`](../benchmarks/validate_cpu_suite.py): independent,
   dependency-free persisted-evidence validator
+- [`cpu-evidence-manifest.json`](../benchmarks/cpu-evidence-manifest.json):
+  exact artifact/validator provenance, measured CPU scope and pending GPU work
 
 ## Known limitations
 

@@ -15,6 +15,8 @@ jobs:
           python3 -W error tests/cpu_suite_test.py
           python3 -W error tests/cpu_suite_artifact_test.py
           python3 -W error benchmarks/validate_cpu_suite.py benchmarks/cpu-suite-20261020.json
+          python3 -W error tests/evidence_manifest_test.py
+          python3 -W error benchmarks/validate_evidence_manifest.py benchmarks/cpu-evidence-manifest.json
       - run: |
           g++ -std=c++17 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined -I include tests/reference_test.cpp -o /tmp/reference_test
           /tmp/reference_test

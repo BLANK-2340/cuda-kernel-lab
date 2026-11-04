@@ -1,0 +1,33 @@
+{
+  "artifact_revision": "8bdf0620b85e30d6398a0a64627ce9200c62a611",
+  "evidence": {
+    "artifact_path": "benchmarks/cpu-suite-20261020.json",
+    "artifact_sha256": "47b928c5be51411494e50ab952341a6c68a8628cd6fac792fd3012d4d63e6955",
+    "command": [
+      "python3",
+      "-W",
+      "error",
+      "benchmarks/validate_cpu_suite.py",
+      "benchmarks/cpu-suite-20261020.json"
+    ],
+    "validator_path": "benchmarks/validate_cpu_suite.py",
+    "validator_sha256": "f1e8eb3b27dcf456da33af051473291916d8781eddcd7aababcae6c91ba38838"
+  },
+  "pending": [
+    "nvcc compilation",
+    "compute-sanitizer",
+    "actual GPU correctness",
+    "GPU performance measurements"
+  ],
+  "schema_version": 1,
+  "scope": {
+    "host_specific": true,
+    "modes": [
+      "allocating",
+      "preallocated"
+    ],
+    "processes_per_mode": 3,
+    "runtime": "cpu",
+    "timing_boundaries": "mode-specific; ratios are not kernel speedups"
+  }
+}
