@@ -36,12 +36,14 @@
       "tests/cpu_suite_artifact_test.py",
       "tests/evidence_manifest_test.py",
       "tests/reproducibility_receipt_test.py",
-      "tests/environment_fingerprint_test.py"
+      "tests/environment_fingerprint_test.py",
+      "tests/environment_fingerprint_validation_test.py"
     ],
     "standalone_validators": [
       "benchmarks/validate_cpu_suite.py",
       "benchmarks/validate_evidence_manifest.py",
-      "scripts/validate_reproducibility_receipt.py"
+      "scripts/validate_reproducibility_receipt.py",
+      "scripts/validate_environment_fingerprint.py"
     ]
   },
   "pending": [
@@ -59,6 +61,6 @@
   },
   "verifier": {
     "path": "scripts/verify_showcase.sh",
-    "sha256": "3a0f0047b4368b36b5fcd0bfa0bede2caae57668a8e3741791f450e25dd5c4bf"
+    "sha256": "c443024052dec7c7f739439f436b5f782654022760bc3875dfd308b335d62945"
   }
 }

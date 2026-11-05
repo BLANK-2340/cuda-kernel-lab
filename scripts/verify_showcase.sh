@@ -43,6 +43,9 @@ python3 -W error scripts/environment_fingerprint.py \
   --output "$archive_root/build/environment-second.json"
 cmp "$archive_root/build/environment-first.json" \
   "$archive_root/build/environment-second.json"
+python3 -W error tests/environment_fingerprint_validation_test.py
+python3 -W error scripts/validate_environment_fingerprint.py \
+  "$archive_root/build/environment-first.json"
 python3 -m compileall -q benchmarks scripts tests
 
 sanitizer_flags=(-std=c++17 -O1 -g -Wall -Wextra -Werror -pedantic

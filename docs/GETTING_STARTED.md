@@ -405,9 +405,9 @@ measurements. Keep all CUDA results pending a real compatible runtime.
   evidence manifest to exact SHA-256 hashes and records the canonical one-command
   workflow.
 - The receipt inventories the five release and five sanitizer C++ targets, the
-  demo, six Python test modules, three standalone validators, one metadata
-  command and bytecode
-  compilation. It deliberately contains no timing values or benchmark summaries.
+  demo, seven Python test modules, four standalone validators, one metadata
+  command and bytecode compilation. It deliberately contains no timing values
+  or benchmark summaries.
 - A bounded strict validator rejects duplicate/non-finite JSON, unsafe paths,
   hash drift, inventory drift and verifier-command drift. Four adversarial test
   groups cover those failure modes in CI and the committed-archive workflow.
@@ -434,3 +434,20 @@ metadata as portable performance evidence.
 
 Next concrete milestone: add a strict validator for saved environment fingerprints
 so externally collected metadata can be checked without executing local probes.
+
+## Offline environment-fingerprint validation — November 5, 2026
+
+- Added a bounded strict validator for saved fingerprint JSON. It rejects duplicate
+  keys, non-finite constants, oversized files, symlinks, unknown fields, non-normalized
+  text and non-boolean state flags.
+- Compiler invariants distinguish missing tools, failed probes and successful
+  version capture. A successful probe requires a version; missing or failed tools
+  cannot smuggle one into the report.
+- Five adversarial test groups cover the canonical CLI, unsafe inputs, compiler
+  state contradictions, schema/scope/type drift and malformed text. The validator
+  never executes a compiler or imports the producing fingerprint module.
+- Validation confirms structural evidence only. It does not authenticate a remote
+  host, prove CUDA device availability or establish any performance result.
+
+Next concrete milestone: rotate to `cpp-autograd-engine` and refresh its pinned
+CUDA showcase revision and verification evidence after these reproducibility updates.

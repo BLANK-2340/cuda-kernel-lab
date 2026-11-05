@@ -20,11 +20,13 @@ EXPECTED_INVENTORY = {
         "tests/evidence_manifest_test.py",
         "tests/reproducibility_receipt_test.py",
         "tests/environment_fingerprint_test.py",
+        "tests/environment_fingerprint_validation_test.py",
     ],
     "standalone_validators": [
         "benchmarks/validate_cpu_suite.py",
         "benchmarks/validate_evidence_manifest.py",
         "scripts/validate_reproducibility_receipt.py",
+        "scripts/validate_environment_fingerprint.py",
     ],
     "metadata_commands": ["scripts/environment_fingerprint.py"],
     "bytecode_roots": ["benchmarks", "scripts", "tests"],

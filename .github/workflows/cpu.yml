@@ -21,6 +21,8 @@ jobs:
           python3 -W error scripts/validate_reproducibility_receipt.py verification/reproducibility-receipt.json
           python3 -W error tests/environment_fingerprint_test.py
           python3 -W error scripts/environment_fingerprint.py --output /tmp/environment-fingerprint.json
+          python3 -W error tests/environment_fingerprint_validation_test.py
+          python3 -W error scripts/validate_environment_fingerprint.py /tmp/environment-fingerprint.json
       - run: |
           g++ -std=c++17 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined -I include tests/reference_test.cpp -o /tmp/reference_test
           /tmp/reference_test
