@@ -405,7 +405,8 @@ measurements. Keep all CUDA results pending a real compatible runtime.
   evidence manifest to exact SHA-256 hashes and records the canonical one-command
   workflow.
 - The receipt inventories the five release and five sanitizer C++ targets, the
-  demo, five Python test modules, three standalone validators and bytecode
+  demo, six Python test modules, three standalone validators, one metadata
+  command and bytecode
   compilation. It deliberately contains no timing values or benchmark summaries.
 - A bounded strict validator rejects duplicate/non-finite JSON, unsafe paths,
   hash drift, inventory drift and verifier-command drift. Four adversarial test
@@ -416,3 +417,20 @@ measurements. Keep all CUDA results pending a real compatible runtime.
 Next concrete milestone: add a deterministic environment fingerprint command
 that reports available CPU compiler and Python versions without treating host
 metadata as portable performance evidence.
+
+## Deterministic environment fingerprint — November 5, 2026
+
+- Added a dependency-free JSON command reporting normalized OS, architecture,
+  Python implementation/version, C++ compiler and NVCC availability/version.
+- Output deliberately excludes timestamps, hostnames and resolved executable
+  paths. Two runs on an unchanged environment are byte-identical, and existing
+  output files are protected unless `--overwrite` is explicit.
+- Five tests cover deterministic injected metadata, version normalization,
+  missing/failing/timed-out probes, real CLI repeatability and overwrite refusal.
+  CI and the clean archive both exercise the command.
+- The fingerprint is environment metadata only. It contains no timings, does not
+  make performance portable, and does not convert NVCC discovery into CUDA device
+  validation. GPU correctness and measurements remain pending actual execution.
+
+Next concrete milestone: add a strict validator for saved environment fingerprints
+so externally collected metadata can be checked without executing local probes.

@@ -27,12 +27,16 @@
       "preallocated"
     ],
     "demo": "examples/cpu_demo.cpp",
+    "metadata_commands": [
+      "scripts/environment_fingerprint.py"
+    ],
     "python_tests": [
       "tests/cpu_benchmark_cli_test.py",
       "tests/cpu_suite_test.py",
       "tests/cpu_suite_artifact_test.py",
       "tests/evidence_manifest_test.py",
-      "tests/reproducibility_receipt_test.py"
+      "tests/reproducibility_receipt_test.py",
+      "tests/environment_fingerprint_test.py"
     ],
     "standalone_validators": [
       "benchmarks/validate_cpu_suite.py",
@@ -55,6 +59,6 @@
   },
   "verifier": {
     "path": "scripts/verify_showcase.sh",
-    "sha256": "52dee0bebfe4789b9d8694a559b8ea461202017b0c04f059d768e34c783882ed"
+    "sha256": "3a0f0047b4368b36b5fcd0bfa0bede2caae57668a8e3741791f450e25dd5c4bf"
   }
 }

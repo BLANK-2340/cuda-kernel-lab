@@ -36,6 +36,13 @@ python3 -W error benchmarks/validate_evidence_manifest.py \
 python3 -W error tests/reproducibility_receipt_test.py
 python3 -W error scripts/validate_reproducibility_receipt.py \
   verification/reproducibility-receipt.json
+python3 -W error tests/environment_fingerprint_test.py
+python3 -W error scripts/environment_fingerprint.py \
+  --output "$archive_root/build/environment-first.json"
+python3 -W error scripts/environment_fingerprint.py \
+  --output "$archive_root/build/environment-second.json"
+cmp "$archive_root/build/environment-first.json" \
+  "$archive_root/build/environment-second.json"
 python3 -m compileall -q benchmarks scripts tests
 
 sanitizer_flags=(-std=c++17 -O1 -g -Wall -Wextra -Werror -pedantic

@@ -25,14 +25,15 @@ class ReproducibilityReceiptTest(unittest.TestCase):
         self.assertEqual(validator.validate(self.document), {
             "release_cpp_tests": 5,
             "sanitizer_cpp_tests": 5,
-            "python_tests": 5,
+            "python_tests": 6,
             "standalone_validators": 3,
+            "metadata_commands": 1,
         })
         process = subprocess.run([sys.executable, str(VALIDATOR), str(RECEIPT)],
                                  check=True, capture_output=True, text=True)
         self.assertEqual(process.stdout.strip(),
                          "release_cpp_tests=5 sanitizer_cpp_tests=5 "
-                         "python_tests=5 standalone_validators=3")
+                         "python_tests=6 standalone_validators=3 metadata_commands=1")
 
     def test_duplicate_and_nonfinite_json_are_rejected(self):
         with tempfile.TemporaryDirectory() as directory:

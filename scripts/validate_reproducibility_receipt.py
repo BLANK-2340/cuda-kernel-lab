@@ -19,12 +19,14 @@ EXPECTED_INVENTORY = {
         "tests/cpu_suite_artifact_test.py",
         "tests/evidence_manifest_test.py",
         "tests/reproducibility_receipt_test.py",
+        "tests/environment_fingerprint_test.py",
     ],
     "standalone_validators": [
         "benchmarks/validate_cpu_suite.py",
         "benchmarks/validate_evidence_manifest.py",
         "scripts/validate_reproducibility_receipt.py",
     ],
+    "metadata_commands": ["scripts/environment_fingerprint.py"],
     "bytecode_roots": ["benchmarks", "scripts", "tests"],
 }
 EXPECTED_PENDING = [
@@ -132,6 +134,8 @@ def validate(document):
         require(script.count(path) == 1, f"verifier must invoke {path} exactly once")
     for path in EXPECTED_INVENTORY["standalone_validators"]:
         require(script.count(path) == 1, f"verifier must invoke {path} exactly once")
+    for path in EXPECTED_INVENTORY["metadata_commands"]:
+        require(script.count(path) == 2, f"verifier must invoke {path} exactly twice")
     require("python3 -m compileall -q benchmarks scripts tests" in script,
             "verifier bytecode inventory has drifted")
     return {
@@ -139,6 +143,7 @@ def validate(document):
         "sanitizer_cpp_tests": len(EXPECTED_INVENTORY["cpp_sanitizer_tests"]),
         "python_tests": len(EXPECTED_INVENTORY["python_tests"]),
         "standalone_validators": len(EXPECTED_INVENTORY["standalone_validators"]),
+        "metadata_commands": len(EXPECTED_INVENTORY["metadata_commands"]),
     }
 
 
@@ -151,7 +156,8 @@ def main():
     except ReceiptError as error:
         parser.exit(1, f"error: {error}\n")
     print("release_cpp_tests={release_cpp_tests} sanitizer_cpp_tests={sanitizer_cpp_tests} "
-          "python_tests={python_tests} standalone_validators={standalone_validators}".format(
+          "python_tests={python_tests} standalone_validators={standalone_validators} "
+          "metadata_commands={metadata_commands}".format(
               **result))
 
 
