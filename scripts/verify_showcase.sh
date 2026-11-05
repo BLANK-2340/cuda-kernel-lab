@@ -33,7 +33,10 @@ python3 -W error benchmarks/validate_cpu_suite.py benchmarks/cpu-suite-20261020.
 python3 -W error tests/evidence_manifest_test.py
 python3 -W error benchmarks/validate_evidence_manifest.py \
   benchmarks/cpu-evidence-manifest.json
-python3 -m compileall -q benchmarks tests
+python3 -W error tests/reproducibility_receipt_test.py
+python3 -W error scripts/validate_reproducibility_receipt.py \
+  verification/reproducibility-receipt.json
+python3 -m compileall -q benchmarks scripts tests
 
 sanitizer_flags=(-std=c++17 -O1 -g -Wall -Wextra -Werror -pedantic
   -fsanitize=address,undefined -fno-omit-frame-pointer -I include)

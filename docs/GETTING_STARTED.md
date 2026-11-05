@@ -398,3 +398,21 @@ compute-sanitizer and GPU measurements remain pending an actual compatible runti
 Next concrete milestone: add a compact reproducibility receipt that records the
 clean-checkout command and expected test inventory without duplicating benchmark
 measurements. Keep all CUDA results pending a real compatible runtime.
+
+## Clean-checkout reproducibility receipt — November 5, 2026
+
+- Added a compact machine-readable receipt that binds the clean verifier and CPU
+  evidence manifest to exact SHA-256 hashes and records the canonical one-command
+  workflow.
+- The receipt inventories the five release and five sanitizer C++ targets, the
+  demo, five Python test modules, three standalone validators and bytecode
+  compilation. It deliberately contains no timing values or benchmark summaries.
+- A bounded strict validator rejects duplicate/non-finite JSON, unsafe paths,
+  hash drift, inventory drift and verifier-command drift. Four adversarial test
+  groups cover those failure modes in CI and the committed-archive workflow.
+- NVCC compilation, compute-sanitizer, CUDA correctness and GPU measurements
+  remain explicitly pending; this receipt does not imply any GPU validation.
+
+Next concrete milestone: add a deterministic environment fingerprint command
+that reports available CPU compiler and Python versions without treating host
+metadata as portable performance evidence.

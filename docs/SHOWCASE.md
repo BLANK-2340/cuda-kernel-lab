@@ -15,11 +15,12 @@ Required CPU tools: Python 3, a C++17 compiler, `git` and `tar`.
 
 The verifier exports committed `HEAD` with `git archive`, builds every CPU test,
 the demo and benchmark under strict release flags, and then runs five C++ tests,
-five black-box benchmark tests, seven collector tests and five adversarial artifact
-tests. It also validates the published CPU report's strict schema, current source
-hashes, process identities and independently recomputed aggregates, compiles Python
-bytecode and reruns all C++ tests under AddressSanitizer/UndefinedBehaviorSanitizer. Leak
-detection is disabled because the execution environment blocks it.
+five black-box benchmark tests, seven collector tests, five artifact tests, four
+evidence-manifest tests and four reproducibility-receipt tests. It also validates
+the published CPU report's strict schema, current source hashes, process identities
+and independently recomputed aggregates, compiles Python bytecode and reruns all
+C++ tests under AddressSanitizer/UndefinedBehaviorSanitizer. Leak detection is
+disabled because the execution environment blocks it.
 
 ## Runnable targets
 
@@ -30,6 +31,7 @@ detection is disabled because the execution environment blocks it.
 | Multi-process collection | `python3 benchmarks/cpu_suite.py --output /tmp/cpu-suite.json` | Alternating allocating/preallocated processes with raw reports, hashes and variability |
 | Validate committed evidence | `python3 benchmarks/validate_cpu_suite.py benchmarks/cpu-suite-20261020.json` | Bounded strict JSON, source hashes, process protocol and independent aggregates |
 | Validate evidence manifest | `python3 benchmarks/validate_evidence_manifest.py benchmarks/cpu-evidence-manifest.json` | Artifact/validator hashes, canonical command, CPU scope and pending GPU checks |
+| Validate reproducibility receipt | `python3 scripts/validate_reproducibility_receipt.py verification/reproducibility-receipt.json` | Clean-verifier hash, exact test inventory and non-measurement scope |
 | Complete CPU verification | `./scripts/verify_showcase.sh` | Clean committed archive, strict builds, CLI contracts, artifact consistency and sanitizers |
 | Optional CUDA benchmarks | See [CUDA setup](GETTING_STARTED.md#cuda-setup-validation-pending) | Requires an existing compatible NVIDIA toolkit and GPU; validation is pending |
 
@@ -64,6 +66,8 @@ is host-specific and does not imply portable performance.
   dependency-free persisted-evidence validator
 - [`cpu-evidence-manifest.json`](../benchmarks/cpu-evidence-manifest.json):
   exact artifact/validator provenance, measured CPU scope and pending GPU work
+- [`reproducibility-receipt.json`](../verification/reproducibility-receipt.json):
+  content-bound clean-checkout command and exact verification inventory
 
 ## Known limitations
 

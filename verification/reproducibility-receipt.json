@@ -1,0 +1,60 @@
+{
+  "command": [
+    "./scripts/verify_showcase.sh"
+  ],
+  "evidence_manifest": {
+    "path": "benchmarks/cpu-evidence-manifest.json",
+    "sha256": "cdddff97d943dae87122ee25576bc15df048928f940feedb2ac34f730c22a0a0"
+  },
+  "inventory": {
+    "bytecode_roots": [
+      "benchmarks",
+      "scripts",
+      "tests"
+    ],
+    "cpp_release_tests": [
+      "reference",
+      "reduction",
+      "matmul",
+      "benchmark",
+      "preallocated"
+    ],
+    "cpp_sanitizer_tests": [
+      "reference",
+      "reduction",
+      "matmul",
+      "benchmark",
+      "preallocated"
+    ],
+    "demo": "examples/cpu_demo.cpp",
+    "python_tests": [
+      "tests/cpu_benchmark_cli_test.py",
+      "tests/cpu_suite_test.py",
+      "tests/cpu_suite_artifact_test.py",
+      "tests/evidence_manifest_test.py",
+      "tests/reproducibility_receipt_test.py"
+    ],
+    "standalone_validators": [
+      "benchmarks/validate_cpu_suite.py",
+      "benchmarks/validate_evidence_manifest.py",
+      "scripts/validate_reproducibility_receipt.py"
+    ]
+  },
+  "pending": [
+    "nvcc compilation",
+    "compute-sanitizer",
+    "actual GPU correctness",
+    "GPU performance measurements"
+  ],
+  "schema_version": 1,
+  "scope": {
+    "benchmark_measurements_included": false,
+    "clean_committed_archive": true,
+    "repository": "BLANK-2340/cuda-kernel-lab",
+    "runtime": "cpu"
+  },
+  "verifier": {
+    "path": "scripts/verify_showcase.sh",
+    "sha256": "52dee0bebfe4789b9d8694a559b8ea461202017b0c04f059d768e34c783882ed"
+  }
+}
