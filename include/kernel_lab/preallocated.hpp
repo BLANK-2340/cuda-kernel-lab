@@ -29,6 +29,8 @@ inline void matrix_multiply_into(const std::vector<float>& lhs,
         throw std::invalid_argument("matrix storage does not match dimensions");
     if (&output == &lhs || &output == &rhs)
         throw std::invalid_argument("matrix output aliases input");
+    // Preserve all validation above, but never iterate an empty output shape.
+    if (output_size == 0) return;
     for (std::size_t row = 0; row < m; ++row) {
         for (std::size_t column = 0; column < n; ++column) {
             double sum = 0.0;

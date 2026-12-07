@@ -4,9 +4,13 @@
   ],
   "evidence_manifest": {
     "path": "benchmarks/cpu-evidence-manifest.json",
-    "sha256": "cdddff97d943dae87122ee25576bc15df048928f940feedb2ac34f730c22a0a0"
+    "sha256": "e672cb62bda7b301827d1aafaafc7982960f5a249138323e142f4e04739393a4"
   },
   "inventory": {
+    "cpp_debug_tests": [
+      "matmul",
+      "preallocated"
+    ],
     "bytecode_roots": [
       "benchmarks",
       "scripts",
@@ -61,6 +65,6 @@
   },
   "verifier": {
     "path": "scripts/verify_showcase.sh",
-    "sha256": "c443024052dec7c7f739439f436b5f782654022760bc3875dfd308b335d62945"
+    "sha256": "22fa7f01232a90bc0bb6e220abd7f2e5757c35f566fe92e49047f27978d9be9f"
   }
 }

@@ -10,6 +10,9 @@ import statistics
 
 
 ROOT = Path(__file__).resolve().parents[1]
+# This validator's canonical artifact is the historical October 20 suite, not
+# a measurement of the maintained headers. Keep its source hashes unchanged.
+SOURCE_ROOT = ROOT / "benchmarks/source-snapshots/20261020"
 MODES = ("allocating", "preallocated")
 OPERATIONS = ("vector_add", "reduction", "matrix_multiply")
 MAX_BYTES = 2 * 1024 * 1024
@@ -190,7 +193,7 @@ def validate_summary(summary, records):
                     "summary aggregate does not match raw records")
 
 
-def validate(document, root=ROOT):
+def validate(document, root=SOURCE_ROOT):
     exact_keys(document, ("build", "collected_utc", "host", "limitations", "protocol",
                           "records", "schema_version", "summary"), "artifact")
     require(document["schema_version"] == 1, "artifact schema version must be 1")

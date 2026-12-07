@@ -94,6 +94,10 @@ int main() {
     no_allocation([&] { kernel_lab::matrix_multiply_into(lhs, rhs, output, 2, 3, 2); });
     require(output == std::vector<float>({58, 64, 139, 154}), "known product incorrect");
     std::vector<float> empty, empty_output;
+    no_allocation([&] {
+        kernel_lab::matrix_multiply_into(empty, empty, empty_output,
+            std::numeric_limits<std::size_t>::max(), 0, 0);
+    });
     no_allocation([&] { kernel_lab::matrix_multiply_into(lhs, empty, empty_output, 2, 3, 0); });
     rejected<std::invalid_argument>([&] {
         kernel_lab::matrix_multiply_into(lhs, empty, empty, 2, 3, 0);

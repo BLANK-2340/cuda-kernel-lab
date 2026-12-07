@@ -10,6 +10,7 @@ cd "$archive_root"
 
 compiler="${CXX:-g++}"
 command -v "$compiler" >/dev/null
+command -v timeout >/dev/null
 mkdir -p "$archive_root/build"
 
 strict_flags=(-std=c++17 -O2 -DNDEBUG -Wall -Wextra -Werror -pedantic -I include)
@@ -18,6 +19,14 @@ for name in "${test_names[@]}"; do
   "$compiler" "${strict_flags[@]}" "tests/${name}_test.cpp" \
     -o "$archive_root/build/${name}_test"
   "$archive_root/build/${name}_test"
+done
+
+# These valid empty-output cases previously depended on optimizer loop removal.
+debug_names=(matmul preallocated)
+for name in "${debug_names[@]}"; do
+  "$compiler" -std=c++17 -O0 -Wall -Wextra -Werror -pedantic -I include \
+    "tests/${name}_test.cpp" -o "$archive_root/build/${name}_debug"
+  timeout 10 "$archive_root/build/${name}_debug"
 done
 
 "$compiler" "${strict_flags[@]}" examples/cpu_demo.cpp -o "$archive_root/build/cpu_demo"

@@ -38,6 +38,9 @@ inline std::vector<float> matrix_multiply(const std::vector<float>& lhs,
     if (lhs.size() != lhs_size || rhs.size() != rhs_size)
         throw std::invalid_argument("matrix storage does not match dimensions");
     std::vector<float> output(output_size, 0.0f);
+    // Empty output is valid even when m is very large. Do not traverse rows
+    // that cannot contain any output elements (including in debug builds).
+    if (output_size == 0) return output;
     for (std::size_t row = 0; row < m; ++row) {
         for (std::size_t column = 0; column < n; ++column) {
             double sum = 0.0;

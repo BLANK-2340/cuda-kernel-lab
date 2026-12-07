@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 MAX_BYTES = 64 * 1024
 EXPECTED_COMMAND = ["./scripts/verify_showcase.sh"]
 EXPECTED_INVENTORY = {
+    "cpp_debug_tests": ["matmul", "preallocated"],
     "cpp_release_tests": ["reference", "reduction", "matmul", "benchmark", "preallocated"],
     "cpp_sanitizer_tests": ["reference", "reduction", "matmul", "benchmark", "preallocated"],
     "demo": "examples/cpu_demo.cpp",
@@ -130,6 +131,9 @@ def validate(document):
     script = verifier_path.read_text(encoding="utf-8")
     require("test_names=(reference reduction matmul benchmark preallocated)" in script,
             "verifier C++ inventory has drifted")
+    require('debug_names=(matmul preallocated)' in script and
+            'timeout 10 "$archive_root/build/${name}_debug"' in script,
+            "bounded debug regression inventory has drifted")
     require(script.count(EXPECTED_INVENTORY["demo"]) == 1,
             "verifier demo inventory has drifted")
     for path in EXPECTED_INVENTORY["python_tests"]:

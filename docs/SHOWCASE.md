@@ -7,7 +7,7 @@ CPU tests and benchmarks run without a GPU. The repository's original root
 
 ## Setup and clean-checkout verification
 
-Required CPU tools: Python 3, a C++17 compiler, `git` and `tar`.
+Required CPU tools: Python 3, a C++17 compiler, `git`, `tar` and `timeout`.
 
 ```sh
 ./scripts/verify_showcase.sh
@@ -15,10 +15,11 @@ Required CPU tools: Python 3, a C++17 compiler, `git` and `tar`.
 
 The verifier exports committed `HEAD` with `git archive`, builds every CPU test,
 the demo and benchmark under strict release flags, and then runs five C++ tests,
-five black-box benchmark tests, seven collector tests, five artifact tests, four
+two bounded unoptimized debug regressions, five black-box benchmark tests,
+seven collector tests, six artifact tests, four
 evidence-manifest tests, four reproducibility-receipt tests, five environment
 fingerprint tests and five saved-fingerprint validation tests. It also validates
-the published CPU report's strict schema, current source hashes, process identities
+the published CPU report's strict schema, historical snapshot hashes, process identities
 and independently recomputed aggregates, compiles Python bytecode and reruns all
 C++ tests under AddressSanitizer/UndefinedBehaviorSanitizer. Leak detection is
 disabled because the execution environment blocks it.
@@ -54,6 +55,13 @@ medians in milliseconds.
 The two modes have different timing boundaries, so their ratios are not kernel
 speedups. Reduction executes the same implementation in both modes. The snapshot
 is host-specific and does not imply portable performance.
+
+The October artifact and its recorded hashes are byte-for-byte unchanged.
+Validation now uses the explicit original source context in
+[`source-snapshots/20261020`](../benchmarks/source-snapshots/20261020/README.md),
+not the maintained headers. It is not performance evidence for the December
+empty-output fix. Current headers are built/tested independently; no new timing
+comparison or speedup is claimed.
 
 ## Architecture and evidence map
 

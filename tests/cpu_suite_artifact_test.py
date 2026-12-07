@@ -3,6 +3,7 @@
 import copy
 import importlib.util
 import json
+import shutil
 from pathlib import Path
 import subprocess
 import sys
@@ -21,6 +22,27 @@ spec.loader.exec_module(validator)
 class CpuSuiteArtifactTest(unittest.TestCase):
     def setUp(self):
         self.document = validator.load_artifact(ARTIFACT)
+
+    def test_historical_source_context_is_explicit_and_content_bound(self):
+        expected = self.document["build"]["input_sha256"]
+        self.assertEqual(validator.SOURCE_ROOT, ROOT / "benchmarks/source-snapshots/20261020")
+        for name, checksum in expected.items():
+            self.assertEqual(validator.digest(validator.SOURCE_ROOT / name), checksum)
+        # The maintained headers intentionally differ. They must not be
+        # substituted for code that produced historical timing observations.
+        for name in ("include/kernel_lab/reference.hpp", "include/kernel_lab/preallocated.hpp"):
+            self.assertNotEqual(validator.digest(ROOT / name), expected[name])
+        with self.assertRaises(validator.ValidationError):
+            validator.validate(self.document, root=ROOT)
+        for name in (*expected, "benchmarks/cpu_suite.py"):
+            with self.subTest(name=name), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory) / "source"
+                shutil.copytree(validator.SOURCE_ROOT, root)
+                validator.validate(self.document, root=root)
+                path = root / name
+                path.write_bytes(path.read_bytes() + b"\n// altered\n")
+                with self.assertRaises(validator.ValidationError):
+                    validator.validate(self.document, root=root)
 
     def test_committed_artifact_and_cli(self):
         self.assertEqual(validator.validate(self.document),

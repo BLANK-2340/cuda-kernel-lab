@@ -11,7 +11,7 @@
       "benchmarks/cpu-suite-20261020.json"
     ],
     "validator_path": "benchmarks/validate_cpu_suite.py",
-    "validator_sha256": "f1e8eb3b27dcf456da33af051473291916d8781eddcd7aababcae6c91ba38838"
+    "validator_sha256": "53d6f79b58830101d98f2a38ea7c23d10bfba54c1db7c0cefe51466c000df98f"
   },
   "pending": [
     "nvcc compilation",

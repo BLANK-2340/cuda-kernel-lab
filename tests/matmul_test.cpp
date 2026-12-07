@@ -32,6 +32,9 @@ void exercise(std::size_t m, std::size_t k, std::size_t n) {
 } // namespace
 
 int main() {
+    require(kernel_lab::matrix_multiply({}, {},
+                std::numeric_limits<std::size_t>::max(), 0, 0).empty(),
+            "huge empty output did not return empty storage");
     exercise(0, 0, 0);
     exercise(0, 17, 9);
     exercise(9, 0, 17);

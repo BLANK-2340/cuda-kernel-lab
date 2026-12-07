@@ -110,13 +110,14 @@ class CpuSuiteTest(unittest.TestCase):
                 suite.bounded(2, 10)(value)
 
     def test_published_measurement_artifact(self):
+        source_root = ROOT / "benchmarks/source-snapshots/20261020"
         artifact = json.loads((ROOT / "benchmarks/cpu-suite-20261020.json").read_text())
         self.assertEqual(artifact["summary"], suite.summarize(
             artifact["records"], artifact["protocol"]["processes_per_mode"]))
         self.assertEqual(artifact["build"]["runner_sha256"],
-                         suite.digest(ROOT / "benchmarks/cpu_suite.py"))
+                         suite.digest(source_root / "benchmarks/cpu_suite.py"))
         for path, sha in artifact["build"]["input_sha256"].items():
-            self.assertEqual(suite.digest(ROOT / path), sha)
+            self.assertEqual(suite.digest(source_root / path), sha)
 
 
 if __name__ == "__main__":
