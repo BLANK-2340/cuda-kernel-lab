@@ -1,7 +1,9 @@
 #include "kernel_lab/reference.hpp"
+#include <algorithm>
 #include <cmath>
 #include <cstddef>
 #include <iostream>
+#include <limits>
 #include <stdexcept>
 #include <vector>
 
@@ -26,9 +28,47 @@ int main() {
 
     require(kernel_lab::reduce_sum({16777216.f, 1.f, -16777216.f}) == 1.0,
             "double accumulator lost cancellation residual");
+    const float large = std::numeric_limits<float>::max();
+    require(kernel_lab::reduce_sum({large, 1.0f, -large}) == 1.0,
+            "reference lost unit residual between opposing maximum floats");
+
+    // The two extreme inputs cancel exactly, so the remaining term is an
+    // independent oracle, including when it is a float subnormal.
+    const float tiny = std::numeric_limits<float>::denorm_min();
+    for (const float residual : {-1.0f, -tiny, tiny, 1.0f}) {
+        std::vector<float> terms{-large, residual, large};
+        do {
+            const auto before = terms;
+            const double result = kernel_lab::reduce_sum(terms);
+            require(result == static_cast<double>(residual),
+                    "permuted extreme cancellation residual mismatch");
+            require(terms == before, "reduction modified input terms");
+            require(kernel_lab::reduce_sum(terms) == result,
+                    "reduction was not repeatable for the same input order");
+        } while (std::next_permutation(terms.begin(), terms.end()));
+    }
+
+    // All large terms cancel. The exact count of small terms sets the sum.
+    const std::size_t blocks = 4097;
+    std::vector<float> grouped(blocks, large);
+    grouped.insert(grouped.end(), blocks, -0.125f);
+    grouped.insert(grouped.end(), blocks, -large);
+    require(kernel_lab::reduce_sum(grouped) == -512.125,
+            "grouped cancellation lost small terms");
+
     require(std::isinf(kernel_lab::reduce_sum({1.0f, INFINITY})),
             "positive infinity was not propagated");
     require(std::isnan(kernel_lab::reduce_sum({1.0f, NAN})),
             "NaN was not propagated");
-    std::cout << "PASS: 19 reduction sizes through 1000003 and special values\n";
+    const double inf = std::numeric_limits<double>::infinity();
+    require(kernel_lab::reduce_sum({INFINITY, 2.0f, INFINITY}) == inf,
+            "same-sign positive infinities were not preserved");
+    require(kernel_lab::reduce_sum({-INFINITY, 2.0f, -INFINITY}) == -inf,
+            "same-sign negative infinities were not preserved");
+    require(std::isnan(kernel_lab::reduce_sum({INFINITY, -INFINITY})),
+            "opposing infinities did not produce NaN");
+    require(std::isnan(kernel_lab::reduce_sum({-INFINITY, NAN, large})),
+            "NaN did not propagate after infinity");
+    std::cout << "PASS: 19 reduction sizes, 24 cancellation permutations, "
+                 "grouped cancellation and special values\n";
 }

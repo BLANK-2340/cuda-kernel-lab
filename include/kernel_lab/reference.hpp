@@ -1,4 +1,5 @@
 #pragma once
+#include <cmath>
 #include <cstddef>
 #include <limits>
 #include <stdexcept>
@@ -12,11 +13,23 @@ inline std::vector<float> vector_add(const std::vector<float>& a,
     for (std::size_t i = 0; i < a.size(); ++i) out[i] = a[i] + b[i];
     return out;
 }
-// Accumulate float inputs in double to provide a more accurate GPU oracle.
+// Neumaier-style compensated double sum; one pass and constant extra space.
 inline double reduce_sum(const std::vector<float>& a) {
-    double sum = 0;
-    for (float x : a) sum += static_cast<double>(x);
-    return sum;
+    double sum = 0.0;
+    double correction = 0.0;
+    for (float x : a) {
+        const double term = static_cast<double>(x);
+        const double next = sum + term;
+        // Do not subtract infinities when tracking rounding error. Continue
+        // ordinary addition so +inf followed by -inf still becomes NaN.
+        if (std::isfinite(next)) {
+            correction += std::abs(sum) >= std::abs(term)
+                              ? (sum - next) + term
+                              : (term - next) + sum;
+        }
+        sum = next;
+    }
+    return sum + correction;
 }
 
 inline std::size_t checked_matrix_size(std::size_t rows, std::size_t columns) {

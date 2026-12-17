@@ -1,5 +1,27 @@
 # Empty-output CPU fix and evidence preservation
 
+## December 17, 2026 continuation: reduction cancellation
+
+Started from public main `c1ac176ffa82549426bc5713975de9cbe6193418` with no
+open PRs. The prior empty-output fix and archival provenance checks were
+already in place. Leave those paths, the original README, CUDA source, and
+recorded evidence untouched.
+
+The CPU reference lost the unit residual in `[FLT_MAX, 1, -FLT_MAX]`.
+The new regression failed against the old header. Preserve per-addition
+rounding corrections in the maintained CPU reference, not the archival
+source snapshot. The optimized and unoptimized strict reduction builds pass
+19 existing dyadic sizes, 24 exact cancellation permutations (including
+signed subnormal residuals), grouped cancellation, input preservation,
+repeatability and existing/expanded non-finite checks. This is not exact
+summation for all floats or evidence of GPU correctness or performance.
+
+The clean committed showcase verifier and fresh remote-head checks are
+publication gates. CUDA compilation, device checks and GPU measurements remain
+pending compatible free hardware. No new benchmark evidence was recorded.
+Next, verify this publication's CI and rotate to an outstanding requirement
+instead of repeating the reduction audit.
+
 ## December 7, 2026 continuation
 
 Read current files, local WIP, instructions, recent remote commits and open PRs

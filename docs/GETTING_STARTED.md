@@ -118,10 +118,23 @@ Alternatively configure CMake with `-DKERNEL_LAB_CUDA=ON` and
 ## Architecture and measurement scope
 
 `reference.hpp` returns a new vector for elementwise addition, rejecting unequal
-lengths. Reduction accumulates float inputs in double; the empty sum is zero.
+lengths. Reduction accumulates float inputs in double with one compensation
+term to retain contributions lost to rounding. For example, `[FLT_MAX, 1,
+-FLT_MAX]` now returns `1`, rather than `0` from an uncompensated double sum.
+The empty sum is zero. Under ordinary IEEE floating-point semantics, a lone
+infinity sign propagates, while NaN or opposite-sign infinities produce NaN.
+The finite algorithm follows [Neumaier's compensated summation
+(1974)](https://doi.org/10.1002/zamm.19740540106). It is not guaranteed exact,
+correctly rounded, or independent of input order. Do not use reassociating
+fast-math flags when relying on compensation or non-finite behavior.
+
 Rectangular row-major matrix multiplication also accumulates in double before
 rounding each output to float, with checked dimensions and storage shapes. These
 are correctness oracles, not promises of exact real-number arithmetic.
+
+The maintained CPU benchmark now times the compensated reference. Historical
+October measurements still describe the original uncompensated implementation
+in the archived source snapshot and are not timings of this change.
 
 The CUDA kernel uses bounds-checked grid-stride indexing with 256 threads per
 block. The executable checks 12 sizes around warp/block boundaries, including
