@@ -53,6 +53,15 @@ void no_allocation(Function function) {
 }
 
 int main() {
+    {
+        const float large = std::numeric_limits<float>::max();
+        const std::vector<float> a{large, 1, -large}, b{1, 1, 1};
+        std::vector<float> result(1);
+        const auto* address = result.data();
+        no_allocation([&] { kernel_lab::matrix_multiply_into(a, b, result, 1, 3, 1); });
+        require(result[0] == 1.0f && result.data() == address,
+                "preallocated cancellation residual/storage differs");
+    }
     count_allocations = true;
     void* probe = ::operator new(sizeof(float));
     count_allocations = false;

@@ -1,4 +1,6 @@
 #include "kernel_lab/reference.hpp"
+#include "kernel_lab/preallocated.hpp"
+#include <algorithm>
 #include <cstddef>
 #include <iostream>
 #include <limits>
@@ -32,6 +34,39 @@ void exercise(std::size_t m, std::size_t k, std::size_t n) {
 } // namespace
 
 int main() {
+    const float large = std::numeric_limits<float>::max();
+    const float tiny = std::numeric_limits<float>::denorm_min();
+    // Exact opposing terms cancel, leaving the residual. No summation-based
+    // oracle is used, so repeating the implementation cannot hide this error.
+    for (const float residual : {-1.0f, -tiny, tiny, 1.0f}) {
+        std::vector<float> terms{-large, residual, large};
+        do {
+            const auto saved = terms;
+            const std::vector<float> rhs{1, -2, 1, -2, 1, -2};
+            const std::vector<float> expected{residual, -2 * residual};
+            require(kernel_lab::matrix_multiply(terms, rhs, 1, 3, 2) == expected,
+                    "allocating dot product lost cancellation residual");
+            std::vector<float> output(2, 99);
+            kernel_lab::matrix_multiply_into(terms, rhs, output, 1, 3, 2);
+            require(output == expected, "preallocated dot product lost cancellation residual");
+            require(terms == saved, "dot product mutated inputs");
+        } while (std::next_permutation(terms.begin(), terms.end()));
+    }
+    require(std::isinf(kernel_lab::matrix_multiply({INFINITY}, {1}, 1, 1, 1)[0]),
+            "matrix infinity was not preserved");
+    require(std::isnan(kernel_lab::matrix_multiply({INFINITY, -INFINITY}, {1, 1}, 1, 2, 1)[0]),
+            "matrix opposing infinities did not produce NaN");
+    for (const std::vector<float>& terms : {std::vector<float>{INFINITY, 2},
+            {-INFINITY, 2}, {INFINITY, -INFINITY}, {NAN, 2}}) {
+        const auto allocated = kernel_lab::matrix_multiply(terms, {1, 1}, 1, 2, 1);
+        std::vector<float> output(1);
+        kernel_lab::matrix_multiply_into(terms, {1, 1}, output, 1, 2, 1);
+        require(std::isnan(allocated[0]) ? std::isnan(output[0]) : output == allocated,
+                "matrix special-value behavior differs between APIs");
+    }
+    require(kernel_lab::matrix_multiply({large, 1, -large, -large, -1, large},
+                {1, -2, 1, -2, 1, -2}, 2, 3, 2) ==
+                std::vector<float>({1, -2, -1, 2}), "multi-row cancellation differs");
     require(kernel_lab::matrix_multiply({}, {},
                 std::numeric_limits<std::size_t>::max(), 0, 0).empty(),
             "huge empty output did not return empty storage");
@@ -65,5 +100,6 @@ int main() {
     } catch (const std::length_error&) { rejected = true; }
     require(rejected, "dimension overflow was accepted");
 
-    std::cout << "PASS: 11 matrix shapes, known product, zero inner dimension, invalid inputs\n";
+    std::cout << "PASS: 11 matrix shapes, 24 cancellation permutations in both APIs, "
+                 "special values, known products, zero inner dimension, invalid inputs\n";
 }

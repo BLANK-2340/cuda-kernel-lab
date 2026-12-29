@@ -1,5 +1,35 @@
 # Empty-output CPU fix and evidence preservation
 
+## December 29, 2026: matrix reference cancellation
+
+Read current main b4d91a56ca58512b11f78db200225ca001be202b, exact tree
+b9ce24ef20759c54871ecaea3f4bede779ef4322, current task-owned source/docs,
+recent commits and open PRs (none). Today's earlier anomaly UI check published
+nothing; actual accessible authorized repository count at start is 0/2.
+
+Separate failing-before-fix regressions reproduced loss of a representable unit
+dot-product residual in BOTH allocating and preallocated matrix APIs. Their
+loops still used ordinary double sums, unlike the already repaired reduction.
+Apply the same attributed Neumaier-style compensation per output dot product,
+without changing shape/alias guards or caller-owned allocation behavior.
+Tests cover 24 permutations with signed normal/subnormal residuals, multiple
+columns/rows, special values, inputs unchanged and zero allocations. This
+repairs a CPU oracle, not CUDA code. No all-input accuracy guarantee or speedup.
+
+Original root README, CUDA source, reduction implementation, historical October
+artifact/source snapshot and other saved evidence are preserved byte-for-byte.
+Current CPU benchmark semantics change, but no fresh measured study is claimed.
+Require all strict/debug tests, complete clean-archive showcase verifier,
+artifact validators, ASan/UBSan (leaks disabled), final diff and exact published
+tree verification; observe CI separately. CMake is unavailable locally.
+
+December monthly scope is complete. November remains 4/5 after the missed Dec1
+deadline: real compatible free CUDA compile/device numerical validation,
+memcheck/racecheck/synccheck and only then timings remain pending. No toolkit or
+device surfaced here. January project remains planning only until Jan1, with
+independent registration scorer/oracle, study and public demo next. Do not
+repeat completed audits or add auxiliary work to force a publication quota.
+
 ## December 17, 2026 continuation: reduction cancellation
 
 Started from public main `c1ac176ffa82549426bc5713975de9cbe6193418` with no

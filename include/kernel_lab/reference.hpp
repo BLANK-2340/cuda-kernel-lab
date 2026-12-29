@@ -57,10 +57,17 @@ inline std::vector<float> matrix_multiply(const std::vector<float>& lhs,
     for (std::size_t row = 0; row < m; ++row) {
         for (std::size_t column = 0; column < n; ++column) {
             double sum = 0.0;
-            for (std::size_t inner = 0; inner < k; ++inner)
-                sum += static_cast<double>(lhs[row * k + inner]) *
-                       static_cast<double>(rhs[inner * n + column]);
-            output[row * n + column] = static_cast<float>(sum);
+            double correction = 0.0;
+            for (std::size_t inner = 0; inner < k; ++inner) {
+                const double term = static_cast<double>(lhs[row * k + inner]) *
+                                    static_cast<double>(rhs[inner * n + column]);
+                const double next = sum + term;
+                if (std::isfinite(next))
+                    correction += std::abs(sum) >= std::abs(term)
+                                      ? (sum - next) + term : (term - next) + sum;
+                sum = next;
+            }
+            output[row * n + column] = static_cast<float>(sum + correction);
         }
     }
     return output;

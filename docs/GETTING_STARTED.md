@@ -128,9 +128,21 @@ The finite algorithm follows [Neumaier's compensated summation
 correctly rounded, or independent of input order. Do not use reassociating
 fast-math flags when relying on compensation or non-finite behavior.
 
-Rectangular row-major matrix multiplication also accumulates in double before
-rounding each output to float, with checked dimensions and storage shapes. These
+Rectangular row-major matrix multiplication also uses compensated double
+accumulation before rounding each output to float, in both allocating and
+caller-owned-output APIs, with checked dimensions and storage shapes. These
 are correctness oracles, not promises of exact real-number arithmetic.
+
+December 29, 2026: both dot-product loops previously lost the exact residual in
+`[FLT_MAX, 1, -FLT_MAX]` times a column of ones. Compensation now retains it.
+Tests use exact opposing terms with signed unit/subnormal residuals, all 24
+permutations, two output columns, multiple rows, nonfinite propagation and the
+preallocated API's allocation counter. Products are formed in double; outputs
+still round to float. Final cast overflow, rounding and order effects remain;
+this is not an exact dot-product or all-input guarantee. Avoid fast-math.
+The maintained CPU benchmark measures this changed reference. October evidence
+and its source snapshot remain unchanged and do not measure the new algorithm.
+No CUDA source, GPU correctness or GPU performance result changes.
 
 The maintained CPU benchmark now times the compensated reference. Historical
 October measurements still describe the original uncompensated implementation
